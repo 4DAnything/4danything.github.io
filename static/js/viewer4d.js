@@ -221,7 +221,7 @@ class Viewer4D {
                 reset: root.querySelector("[data-v=reset]"), camchk: root.querySelector("[data-v=cam]"), trk: root.querySelector("[data-v=tracks]"), load: root.querySelector("[data-v=load]"),
                 inset: root.querySelector("video[data-v=inset]"), continuous: root.querySelector("[data-v=continuous]") };
     const gl = this.gl = this.canvas.getContext("webgl2", { antialias: false, alpha: false });
-    if (!gl) { this.ui.load.textContent = "WebGL2 is not available in this browser."; return; }
+    if (!gl) { this.setLoading("WebGL2 is not available in this browser.", false); return; }
     const mk = (vs, fs) => { const p = gl.createProgram();
       for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); gl.attachShader(p, sh); }
       gl.linkProgram(p); return p; };
@@ -239,9 +239,16 @@ class Viewer4D {
     new IntersectionObserver(es => { this.visible = es[0].isIntersecting; }, { rootMargin: "200px" }).observe(root);
   }
 
+  setLoading(text, active = true) {
+    const label = document.createElement("span"); label.textContent = text;
+    this.ui.load.replaceChildren(label);
+    this.ui.load.classList.toggle("is-loading", active);
+    this.ui.load.hidden = false;
+  }
+
   async load(def) {
     const tok = ++this.token;
-    this.ui.load.hidden = false; this.ui.load.textContent = "Loading " + (def.label || "scene") + "…";
+    this.setLoading("Loading " + (def.label || "scene") + "…");
     try {
       const bufs = await Promise.all(def.objects.map(getBin));
       const sceneAb = def.scene ? await getBin(def.scene).catch(() => null) : null;
@@ -261,7 +268,7 @@ class Viewer4D {
       const v = this.ui.inset;
       if (v) { if (def.input) { v.src = def.input; v.hidden = false; if (this.playing) v.play().catch(() => {}); } else { v.removeAttribute("src"); v.hidden = true; } }
       this.ui.load.hidden = true;
-    } catch (e) { if (tok === this.token) this.ui.load.textContent = "Could not load scene (" + e.message + ")."; }
+    } catch (e) { if (tok === this.token) this.setLoading("Could not load scene (" + e.message + ").", false); }
   }
 
   buildCams(c) {                      // per-frame input-camera frustum lines + camera path, in the export frame
@@ -582,13 +589,13 @@ class Viewer4DCmp extends Viewer4D {
   constructor(root, opts = {}) { super(root, opts); this.B = null; this.split = 0.5; this.tokB = 0; }
 
   async loadBaseline(objects, label) {        // swap the right-hand method without touching camera, scene or frame
-    const tok = ++this.tokB; this.ui.load.hidden = false; this.ui.load.textContent = "Loading " + (label || "baseline") + "…";
+    const tok = ++this.tokB; this.setLoading("Loading " + (label || "baseline") + "…");
     try {
       const bufs = await Promise.all(objects.map(getBin)), objs = await Promise.all(bufs.map((b, i) => parseAny(b, objects[i]))); if (tok !== this.tokB) return;
       this.buildTracks(objs);
       const m = objs.length > 1 ? mergeObjects(objs) : objs[0]; this.B = side(m); this.tracksB = m.tracks;
       this.ui.load.hidden = true;
-    } catch (e) { if (tok === this.tokB) this.ui.load.textContent = "Could not load " + (label || "baseline") + " (" + e.message + ")."; }
+    } catch (e) { if (tok === this.tokB) this.setLoading("Could not load " + (label || "baseline") + " (" + e.message + ").", false); }
   }
 
   draw() {

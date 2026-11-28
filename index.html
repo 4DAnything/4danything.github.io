@@ -84,6 +84,12 @@ section { padding-block: 56px; border-top: 1px solid var(--line) }
 .inset-label { position: absolute; left: 12px; bottom: calc(12px + min(26%, 220px) * 0.5625 + 8px); font: 600 0.7rem/1 Inter, sans-serif;
   letter-spacing: .08em; text-transform: uppercase; color: #444; background: rgba(255,255,255,.85); padding: 4px 6px; border-radius: 4px }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #555; font-size: 0.95rem; background: rgba(255,255,255,.7) }
+.loading.is-loading > span { font-weight: 700;
+  background: linear-gradient(90deg, #6aa6f5, #46d6a6, #f0c24a, #e0708a, #6aa6f5); background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  animation: loadingRainbow 1.3s linear infinite }
+@keyframes loadingRainbow { to { background-position: -200% center } }
+@media (prefers-reduced-motion: reduce) { .loading.is-loading > span { animation: none } }
 .hint { position: absolute; right: 12px; top: 10px; font-size: 0.75rem; color: #555; background: rgba(255,255,255,.85); padding: 4px 8px; border-radius: 6px }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line) }
 .bar input[type=range] { flex: 1 1 160px; min-width: 0; accent-color: var(--accent) }
@@ -251,7 +257,7 @@ footer { padding-block: 36px 48px; border-top: 1px solid var(--line); color: var
         <video data-v="inset" class="inset" muted loop playsinline hidden></video>
         <span class="inset-label">input video</span>
         <span class="vhint">drag: orbit · right-drag: pan · scroll: zoom</span>
-        <div class="loading" data-v="load">Loading…</div>
+        <div class="loading is-loading" data-v="load"><span>Loading…</span></div>
       </div>
       <div class="bar">
         <button class="ctl" data-v="play">Pause</button>
@@ -314,7 +320,7 @@ footer { padding-block: 36px 48px; border-top: 1px solid var(--line); color: var
 
 <footer>Page layout adapted from <a href="https://nerfies.github.io/" target="_blank" rel="noopener noreferrer">Nerfies</a>.</footer>
 
-<script src="static/js/viewer4d.js?v=20261127-endpoints3"></script>
+<script src="static/js/viewer4d.js?v=20261128-loading1"></script>
 <script>
 "use strict";
 /* ---------- interactive place-in-scene viewer ---------- */
